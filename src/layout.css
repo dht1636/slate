@@ -383,7 +383,11 @@ kbd.mono {
 }
 :root {
   --epad: clamp(var(--s-6), 5vw, 84px);
-  --editor-col: 76ch; /* the full-bleed editor centers to one comfortable column */
+  /* Font-size-independent so the header, toolbar, and prose (which have
+     different font sizes) resolve to the SAME column width and left edge.
+     `ch` would size each block to its own font — misaligning them. ~58rem
+     ≈ the old 110ch of the prose surface. */
+  --editor-col: 92vw; /* editor fills most of the window, capped so lines don't get unreadably long */
 }
 /* Header, toolbar, and prose share one centered column so the editor reads as a
    single document rather than left-pinned content on a wide window. */
@@ -418,7 +422,6 @@ kbd.mono {
 .note-title {
   display: block;
   width: 100%;
-  max-width: 70ch;
   border: none;
   background: none;
   font-size: var(--text-2xl);
@@ -830,13 +833,4 @@ kbd.mono {
   }
 }
 
-/* Note rows fade/slide in (staggered) when the scoped list changes. */
-.nl-row {
-  animation: row-in 200ms var(--ease) both;
-}
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
+/* Note-row enter/exit + neighbor reflow are handled by Motion in NoteList. */

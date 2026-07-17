@@ -74,9 +74,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setProjects(data.projects);
       setCollections(data.collections);
       setNotes(data.notes);
-      setSelection(
-        data.projects[0] ? { kind: "project", projectId: data.projects[0].id } : null,
+      // Reopen the note last worked on (most-recently-updated); fall back to
+      // the first project. Ids regenerate each load, so updatedAt is the only
+      // stable "where was I" signal.
+      const last = data.notes.reduce<Note | null>(
+        (m, n) => (!m || n.updatedAt > m.updatedAt ? n : m),
+        null,
       );
+      if (last) {
+        setSelection(
+          last.collectionId
+            ? { kind: "collection", projectId: last.projectId, collectionId: last.collectionId }
+            : { kind: "project", projectId: last.projectId },
+        );
+        setActiveNoteId(last.id);
+      } else {
+        setSelection(
+          data.projects[0] ? { kind: "project", projectId: data.projects[0].id } : null,
+        );
+      }
       setExpanded(new Set(data.projects.map((p) => p.id)));
       setLoaded(true);
     })();
@@ -100,10 +116,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [loaded, projects, collections, notes]);
 
-  const select = useCallback((s: Selection) => {
-    setSelection(s);
-    setActiveNoteId(null);
-  }, []);
+  const select = useCallback(
+    (s: Selection) => {
+      setSelection(s);
+      // Land on the folder's first note (matches NoteList's updatedAt order),
+      // not a blank "nothing open" state.
+      const first = notes
+        .filter((n) =>
+          s.kind === "collection"
+            ? n.collectionId === s.collectionId
+            : n.projectId === s.projectId,
+        )
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      setActiveNoteId(first?.id ?? null);
+    },
+    [notes],
+  );
 
   const openNote = useCallback((id: ID) => setActiveNoteId(id), []);
 

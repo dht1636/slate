@@ -26,6 +26,8 @@
   /* — Liquid glass (the floating nav material) — */
   --glass: oklch(0.28 0.008 255 / 0.55);
   --glass-strong: oklch(0.25 0.008 255 / 0.76);
+  /* popover material: near-opaque so list text stays readable over the editor */
+  --glass-pop: oklch(0.22 0.008 255 / 0.95);
   --glass-edge: oklch(1 0 0 / 0.10);
   --glass-sheen: oklch(1 0 0 / 0.16);
   --glass-hover: oklch(1 0 0 / 0.07);
@@ -80,6 +82,7 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
+  --z-intro: 700;
 }
 
 [data-theme="light"] {
@@ -100,6 +103,7 @@
 
   --glass: oklch(1 0 0 / 0.6);
   --glass-strong: oklch(1 0 0 / 0.82);
+  --glass-pop: oklch(1 0 0 / 0.96);
   --glass-edge: oklch(0.45 0.02 255 / 0.18);
   --glass-sheen: oklch(1 0 0 / 0.85);
   --glass-hover: oklch(0.3 0.02 255 / 0.06);
@@ -180,6 +184,137 @@ input {
   font-size: var(--text-xs);
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* — Startup intro overlay — */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  background: var(--bg);
+  overflow: hidden;
+}
+/* Amber sunrise: a soft orb glowing up from below the fold. Prominent yet
+   background — it sits behind the mark and picker and fades to nothing at its
+   edges so it reads as light, not a shape. */
+.intro-orb {
+  position: absolute;
+  bottom: -34vh;
+  left: 50%;
+  translate: -50% 0;
+  width: 130vh;
+  height: 130vh;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    oklch(0.86 0.15 78 / 0.38) 0%,
+    oklch(0.78 0.15 68 / 0.20) 26%,
+    oklch(0.62 0.14 40 / 0.09) 48%,
+    transparent 68%
+  );
+  /* Its own compositor layer so the breathe never repaints the app beneath. */
+  will-change: opacity;
+  transform: translateZ(0);
+  animation: intro-orb-breathe 6s ease-in-out infinite;
+}
+/* Opacity-only breathe — no scale, so the (already soft) gradient is never
+   re-rasterized mid-animation. Cheap on the compositor, no framerate cost. */
+@keyframes intro-orb-breathe {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+.intro-mark {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  font-weight: 600;
+  font-size: 5.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.intro-dot {
+  /* Out of flow so the mark's width is just the S — that way the S and the
+     word below it share the same center axis. */
+  position: absolute;
+  left: 100%;
+  top: 0;
+  color: var(--accent);
+  font-size: 0.32em;
+  margin-left: 0.06em;
+  margin-top: 0.15em;
+  filter: drop-shadow(0 0 14px oklch(0.8 0.135 80 / 0.6));
+}
+.intro-word {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  /* Balance the right-side extras (trailing letter-spacing after the last
+     letter + the caret) with equal left padding, so the letters — not the
+     box — center under the logo. */
+  padding-left: calc(0.42em + 0.1em);
+  /* Own layer + opaque color so the breathing orb behind never tints it. */
+  isolation: isolate;
+}
+.intro-caret {
+  width: 1px;
+  height: 1em;
+  margin-left: 0.1em;
+  background: var(--ink-faint);
+  animation: intro-caret-blink 0.9s steps(1) infinite;
+}
+@keyframes intro-caret-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+/* — Intro project picker (act two) — */
+.intro-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-2);
+}
+.intro-prompt {
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.intro-projects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  max-width: 32rem;
+}
+.intro-project {
+  padding: var(--s-3) var(--s-6);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+.intro-project:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  box-shadow: var(--accent-glow);
 }
 
 @media (prefers-reduced-motion: reduce) {

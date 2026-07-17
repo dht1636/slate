@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Folder,
   FileText,
@@ -14,6 +15,15 @@ import { Sidebar } from "./Sidebar";
 import { NoteList } from "./NoteList";
 
 type Pop = "project" | "note" | null;
+
+// Popovers rise from the bar: fade + lift + subtle scale, spring in, quick fade out.
+const popMotion = {
+  initial: { opacity: 0, y: 8, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.12 } },
+  transition: { type: "spring", stiffness: 520, damping: 32 },
+  style: { transformOrigin: "bottom center" },
+} as const;
 
 /* The single floating, glass navigation bar — Slate's global "get from project
    to project, note to note" control. It replaces the two persistent sidebars,
@@ -93,14 +103,20 @@ export function FloatNav() {
 
   return (
     <>
-      {pop && (
-        <button
-          className="pop-scrim"
-          aria-label="Close menu"
-          tabIndex={-1}
-          onClick={() => setPop(null)}
-        />
-      )}
+      <AnimatePresence>
+        {pop && (
+          <motion.button
+            className="pop-scrim"
+            aria-label="Close menu"
+            tabIndex={-1}
+            onClick={() => setPop(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          />
+        )}
+      </AnimatePresence>
 
       <nav className="floatbar glass" aria-label="Navigation">
         <span className="fb-brand" aria-hidden="true">
@@ -123,11 +139,18 @@ export function FloatNav() {
                 <Folder size={15} strokeWidth={1.75} />
                 <span className="fb-label">{scopeName ?? "Select project"}</span>
               </button>
-              {pop === "project" && (
-                <div className="pop glass" data-anchor="left" role="menu">
-                  <Sidebar onNavigate={() => setPop(null)} />
-                </div>
-              )}
+              <AnimatePresence>
+                {pop === "project" && (
+                  <motion.div
+                    className="pop glass"
+                    data-anchor="left"
+                    role="menu"
+                    {...popMotion}
+                  >
+                    <Sidebar onNavigate={() => setPop(null)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="fb-group fb-notegroup">
@@ -170,11 +193,18 @@ export function FloatNav() {
                 <ChevronRight size={16} />
               </button>
 
-              {pop === "note" && (
-                <div className="pop glass" data-anchor="right" role="menu">
-                  <NoteList onNavigate={() => setPop(null)} />
-                </div>
-              )}
+              <AnimatePresence>
+                {pop === "note" && (
+                  <motion.div
+                    className="pop glass"
+                    data-anchor="right"
+                    role="menu"
+                    {...popMotion}
+                  >
+                    <NoteList onNavigate={() => setPop(null)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <span className="fb-div" />

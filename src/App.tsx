@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
 import { NotebookPen } from "lucide-react";
 import { EditorPane } from "./components/Editor";
 import { FloatNav } from "./components/FloatNav";
+import { Intro } from "./components/Intro";
 import { useStore } from "./store";
 
 function EditorEmpty() {
-  const { projects, createProject, createNote, selection } = useStore();
+  const { projects, createProject } = useStore();
   const hasProjects = projects.length > 0;
 
   return (
@@ -14,17 +16,7 @@ function EditorEmpty() {
       {hasProjects ? (
         <>
           <h2>Nothing open</h2>
-          <p>Pick a note from the list, or start a new one.</p>
-          <div className="empty-actions">
-            <button
-              className="primary-btn"
-              onClick={() => createNote()}
-              disabled={!selection}
-            >
-              New note
-            </button>
-            <kbd className="mono">⌘N</kbd>
-          </div>
+          <p>Pick a note from the list, or add one with the + button.</p>
         </>
       ) : (
         <>
@@ -43,9 +35,17 @@ function EditorEmpty() {
 }
 
 export default function App() {
-  const { notes, activeNoteId, createNote, createProject } = useStore();
+  const { projects, notes, activeNoteId, select, createNote, createProject } = useStore();
+  const [intro, setIntro] = useState(true);
 
   const active = notes.find((n) => n.id === activeNoteId) ?? null;
+
+  // Intro drives its own timing now (brand → project picker). It hands back the
+  // chosen project so we land in that folder before the overlay dives away.
+  const chooseProject = (projectId: string | null) => {
+    if (projectId) select({ kind: "project", projectId });
+    setIntro(false);
+  };
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -69,6 +69,9 @@ export default function App() {
         {active ? <EditorPane note={active} /> : <EditorEmpty />}
       </main>
       <FloatNav />
+      <AnimatePresence>
+        {intro && <Intro projects={projects} onChoose={chooseProject} />}
+      </AnimatePresence>
     </div>
   );
 }

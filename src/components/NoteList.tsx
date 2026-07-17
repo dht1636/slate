@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Plus, FileText, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { FileText, Trash2 } from "lucide-react";
 import { useStore } from "../store";
 import { useConfirm } from "../confirm";
 import { formatWhen, snippet } from "../lib/format";
@@ -13,7 +14,6 @@ export function NoteList({ onNavigate }: { onNavigate?: () => void } = {}) {
     selection,
     activeNoteId,
     openNote,
-    createNote,
     deleteNote,
   } = useStore();
   const confirm = useConfirm();
@@ -104,40 +104,26 @@ export function NoteList({ onNavigate }: { onNavigate?: () => void } = {}) {
           <span className="nl-name">{title}</span>
           <span className="count mono">{scoped.length}</span>
         </div>
-        <button
-          className="head-add"
-          onClick={() => {
-            if (createNote()) onNavigate?.();
-          }}
-          title="New note  ⌘N"
-          aria-label="New note"
-        >
-          <Plus size={16} />
-        </button>
       </header>
 
       {scoped.length === 0 ? (
         <div className="nl-empty">
           <FileText size={20} strokeWidth={1.5} />
           <p>No notes yet</p>
-          <button
-            className="ghost-btn"
-            onClick={() => {
-              if (createNote()) onNavigate?.();
-            }}
-          >
-            Create one
-          </button>
-          <kbd className="mono">⌘N</kbd>
+          <p className="nl-empty-hint">Use the + button to add one.</p>
         </div>
       ) : (
         <ul className="nl-items" key={scopeKey} ref={listRef}>
-          {scoped.map((n, i) => (
-            <li
-              key={n.id}
-              className="nl-row"
-              style={{ animationDelay: `${Math.min(i, 8) * 18}ms` }}
-            >
+          <AnimatePresence initial={false}>
+            {scoped.map((n, i) => (
+              <motion.li
+                key={n.id}
+                className="nl-row"
+                layout
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 8) * 0.018 } }}
+                exit={{ opacity: 0, x: -12, transition: { duration: 0.16 } }}
+              >
               <button
                 className="nl-item"
                 data-id={n.id}
@@ -161,8 +147,9 @@ export function NoteList({ onNavigate }: { onNavigate?: () => void } = {}) {
               >
                 <Trash2 size={14} />
               </button>
-            </li>
-          ))}
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </section>

@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { MotionConfig } from "motion/react";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
@@ -12,10 +13,12 @@ import "./glass.css";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <StoreProvider>
-      <ConfirmProvider>
-        <App />
-      </ConfirmProvider>
-    </StoreProvider>
+    <MotionConfig reducedMotion="user">
+      <StoreProvider>
+        <ConfirmProvider>
+          <App />
+        </ConfirmProvider>
+      </StoreProvider>
+    </MotionConfig>
   </React.StrictMode>,
 );

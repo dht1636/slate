@@ -229,22 +229,15 @@
   max-height: min(64vh, 560px);
   overflow: hidden;
   border-radius: 16px;
-  transform-origin: bottom;
-  animation: pop-in 200ms var(--ease) both;
-  /* the stronger fill keeps list text comfortably readable through the blur */
-  background: var(--glass-strong);
+  /* enter/exit animation is driven by Motion (see FloatNav popMotion) */
+  /* near-opaque fill keeps list text readable over editor content behind it */
+  background: var(--glass-pop);
 }
 .pop[data-anchor="left"] {
   left: -7px;
 }
 .pop[data-anchor="right"] {
   right: -7px;
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
 }
 
 /* Reuse Sidebar / NoteList inside the glass popover — strip their old
