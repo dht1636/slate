@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-mono/latin-600.css";
 import App from "./App";
 import { StoreProvider } from "./store";
 import { ConfirmProvider } from "./confirm";
+import { PaletteProvider } from "./palette-context";
 import "./styles.css";
 import "./layout.css";
 import "./glass.css";
@@ -16,7 +17,9 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <MotionConfig reducedMotion="user">
       <StoreProvider>
         <ConfirmProvider>
-          <App />
+          <PaletteProvider>
+            <App />
+          </PaletteProvider>
         </ConfirmProvider>
       </StoreProvider>
     </MotionConfig>

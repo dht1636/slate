@@ -10,15 +10,24 @@
   overflow: hidden;
   background: var(--bg);
 }
-/* Ambient glow the floating glass refracts — keeps the editor from reading flat
-   while staying far below text contrast thresholds. */
-.app::before {
-  content: "";
+
+/* Quiet corner control — out of the writing path */
+.theme-toggle {
   position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--ambient);
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: var(--z-sticky);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  color: var(--ink-faint);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  background: var(--surface);
 }
 
 /* ── Sidebar (lives inside the floating project popover) ──── */
@@ -57,7 +66,7 @@
   padding: var(--s-1) var(--s-2) var(--s-4);
 }
 
-/* Project row */
+/* Project row — active = value-step + 2px blue left tick */
 .proj-row {
   display: flex;
   align-items: center;
@@ -65,12 +74,14 @@
   border-radius: var(--r-md);
   padding-right: 2px;
   transition: background var(--dur-fast) var(--ease);
+  box-shadow: inset 0 0 0 0 transparent;
 }
 .proj-row[data-active] {
-  background: var(--accent-wash);
+  background: var(--surface);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .proj-row:hover:not([data-active]) {
-  background: var(--elevated);
+  background: var(--surface);
 }
 .twisty {
   display: grid;
@@ -100,7 +111,7 @@
   transition: color var(--dur-fast) var(--ease);
 }
 .proj-row[data-active] .proj-name {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 500;
 }
 .proj-label {
@@ -167,10 +178,11 @@
   transition: background var(--dur-fast) var(--ease);
 }
 .coll-row[data-active] {
-  background: var(--accent-wash);
+  background: var(--surface);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .coll-row:hover:not([data-active]) {
-  background: var(--elevated);
+  background: var(--surface);
 }
 .coll-name {
   flex: 1;
@@ -189,7 +201,7 @@
   color: var(--ink);
 }
 .coll-row[data-active] .coll-name {
-  color: var(--accent);
+  color: var(--ink);
 }
 .coll-label {
   overflow: hidden;
@@ -248,7 +260,8 @@
   background: var(--elevated);
 }
 .nl-item[data-active] {
-  background: var(--accent-wash);
+  background: var(--surface);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .nl-item-title {
   grid-area: title;
@@ -261,7 +274,8 @@
   transition: color var(--dur-fast) var(--ease);
 }
 .nl-item[data-active] .nl-item-title {
-  color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
 }
 .nl-item-when {
   grid-area: when;
@@ -327,19 +341,19 @@
   margin-top: var(--s-2);
 }
 
-/* Buttons & kbd */
+/* Buttons & kbd — primary is high-contrast ink, not accent fill */
 .primary-btn {
   height: 34px;
   padding: 0 var(--s-4);
   border-radius: var(--r-md);
-  background: var(--accent);
-  color: var(--accent-fill-ink);
+  background: var(--ink);
+  color: var(--bg);
   font-size: var(--text-sm);
   font-weight: 600;
-  transition: background var(--dur-fast) var(--ease);
+  transition: opacity var(--dur-fast) var(--ease);
 }
 .primary-btn:hover {
-  background: var(--accent-hover);
+  opacity: 0.88;
 }
 .primary-btn:disabled {
   opacity: 0.45;
@@ -369,10 +383,10 @@ kbd.mono {
 /* ── Editor (right pane) ──────────────────────────────────── */
 .main {
   position: relative;
-  z-index: 1; /* above the ambient glow on .app::before */
+  z-index: 1;
   flex: 1;
   min-width: 0;
-  background: transparent;
+  background: var(--bg);
   overflow: hidden;
 }
 .editor {
@@ -383,11 +397,8 @@ kbd.mono {
 }
 :root {
   --epad: clamp(var(--s-6), 5vw, 84px);
-  /* Font-size-independent so the header, toolbar, and prose (which have
-     different font sizes) resolve to the SAME column width and left edge.
-     `ch` would size each block to its own font — misaligning them. ~58rem
-     ≈ the old 110ch of the prose surface. */
-  --editor-col: 92vw; /* editor fills most of the window, capped so lines don't get unreadably long */
+  /* Reading measure — ~65–75ch of prose, shared by head/toolbar/prose. */
+  --editor-col: min(92vw, 46rem);
 }
 /* Header, toolbar, and prose share one centered column so the editor reads as a
    single document rather than left-pinned content on a wide window. */
@@ -402,11 +413,30 @@ kbd.mono {
   padding: var(--s-8) max(var(--epad), 56px) var(--s-3) var(--epad);
   flex-shrink: 0;
 }
-.editor-del {
+.editor-actions {
   position: absolute;
   top: var(--s-3);
   right: var(--s-3);
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.editor-shortcuts-link {
+  border: none;
+  background: none;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+.editor-shortcuts-link:hover {
+  color: var(--ink-muted);
+}
+.editor-del {
   display: grid;
   place-items: center;
   width: 32px;
@@ -469,8 +499,9 @@ kbd.mono {
   color: var(--ink);
 }
 .tool-btn[data-active] {
-  background: var(--accent-wash);
-  color: var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 .tool-div {
   width: 1px;
@@ -486,10 +517,10 @@ kbd.mono {
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--elevated);
   border: 1px solid var(--border);
-  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--elev-shadow);
   z-index: var(--z-dropdown);
 }
 .swatches {
@@ -535,7 +566,7 @@ kbd.mono {
   max-width: var(--editor-col);
   padding: var(--s-4) var(--epad) 40vh;
   font-size: var(--text-prose);
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink);
   caret-color: var(--accent);
   user-select: text;
@@ -605,12 +636,12 @@ kbd.mono {
   border-top: 1px solid var(--border);
 }
 
-/* Code blocks (lowlight) */
+/* Code blocks (lowlight) — neutral chrome; token colors carry meaning */
 .prose pre {
   font-family: var(--font-mono);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   padding: var(--s-4);
   overflow-x: auto;
   line-height: 1.55;
@@ -631,17 +662,19 @@ kbd.mono {
   color: var(--ink-muted);
 }
 
-/* Syntax token colors — subtle, technical, theme-aware */
+/* Syntax token colors — the only intentional color outside the blue accent */
 :root {
+  --c-kw: oklch(0.78 0.12 30);
   --c-str: oklch(0.8 0.12 150);
   --c-num: oklch(0.82 0.1 300);
-  --c-fn: oklch(0.8 0.1 235);
+  --c-fn: oklch(0.78 0.11 250);
   --c-type: oklch(0.82 0.09 200);
 }
 [data-theme="light"] {
+  --c-kw: oklch(0.52 0.14 30);
   --c-str: oklch(0.48 0.13 150);
   --c-num: oklch(0.5 0.16 300);
-  --c-fn: oklch(0.5 0.15 250);
+  --c-fn: oklch(0.48 0.15 250);
   --c-type: oklch(0.48 0.12 205);
 }
 .hljs-comment,
@@ -653,7 +686,7 @@ kbd.mono {
 .hljs-selector-tag,
 .hljs-built_in,
 .hljs-meta {
-  color: var(--accent);
+  color: var(--c-kw);
 }
 .hljs-string,
 .hljs-regexp,
@@ -740,17 +773,16 @@ kbd.mono {
   width: min(420px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--elevated);
   color: var(--ink);
-  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--elev-shadow);
 }
 .confirm[open] {
   animation: confirm-in 160ms var(--ease);
 }
 .confirm::backdrop {
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
+  background: oklch(0 0 0 / 0.4);
 }
 @keyframes confirm-in {
   from {
@@ -834,3 +866,193 @@ kbd.mono {
 }
 
 /* Note-row enter/exit + neighbor reflow are handled by Motion in NoteList. */
+
+/* ── Command palette ──────────────────────────────────────── */
+.palette-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  background: oklch(0 0 0 / 0.35);
+  border: none;
+  cursor: default;
+}
+.palette {
+  position: fixed;
+  left: 50%;
+  top: min(18vh, 140px);
+  translate: -50% 0;
+  z-index: var(--z-modal);
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(70vh, 480px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-md);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-shadow);
+  overflow: hidden;
+}
+.palette-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--border);
+}
+.palette-icon {
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-base);
+  outline: none;
+}
+.palette-input::placeholder {
+  color: var(--ink-faint);
+}
+.palette-esc {
+  color: var(--ink-faint);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+}
+.palette-list {
+  list-style: none;
+  overflow-y: auto;
+  padding: var(--s-2);
+  margin: 0;
+}
+.palette-empty {
+  padding: var(--s-4);
+  text-align: center;
+  color: var(--ink-faint);
+}
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  color: var(--ink);
+}
+.palette-row[data-active],
+.palette-row:hover {
+  background: var(--surface);
+}
+.palette-row-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+.palette-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.palette-row-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-row-sub {
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-row-keys {
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+/* ── Cheat sheet ──────────────────────────────────────────── */
+.cheatsheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: var(--z-modal);
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(80vh, 560px);
+  overflow-y: auto;
+  padding: var(--s-6);
+  border-radius: var(--r-md);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-shadow);
+}
+.cheatsheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+.cheatsheet-head h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cheatsheet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.cheatsheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.cheatsheet-row kbd {
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.cheatsheet-foot {
+  margin-top: var(--s-6);
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+/* ── Route stamps ─────────────────────────────────────────── */
+.route-stamp {
+  margin: 0.4em 0 1em;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  user-select: none;
+}
+.route-stamp[data-variant="route"].is-clickable {
+  color: var(--accent);
+  cursor: pointer;
+}
+.route-stamp[data-variant="route"].is-clickable:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.route-stamp[data-variant="provenance"] {
+  margin-top: 1.2em;
+  padding-top: 0.2em;
+}
+.scratch-title {
+  border: none;
+  background: none;
+  padding: 0;
+}

@@ -1,41 +1,32 @@
 /* ============================================================
    Slate — design tokens & base styles
    Dark is the default (:root). Light flips via [data-theme="light"].
+   Monochrome ink hierarchy; one cool-blue accent (caret / tick / focus).
    See DESIGN.md for the rationale behind every value.
    ============================================================ */
 
 :root {
   color-scheme: dark;
 
-  /* — Surfaces & ink (dark) — */
-  --bg: oklch(0.16 0.006 255);
-  --surface: oklch(0.20 0.006 255);
-  --elevated: oklch(0.24 0.007 255);
-  --border: oklch(0.29 0.008 255);
-  --border-strong: oklch(0.36 0.009 255);
-  --ink: oklch(0.94 0.004 255);
-  --ink-muted: oklch(0.70 0.006 255);
-  --ink-faint: oklch(0.56 0.006 255);
+  /* — Surfaces & ink (dark) — pure grayscale, no cast — */
+  --bg: oklch(0.15 0 0);
+  --surface: oklch(0.19 0 0);
+  --elevated: oklch(0.23 0 0);
+  --border: oklch(0.30 0 0);
+  --border-strong: oklch(0.38 0 0);
+  --hairline: var(--border);
+  --ink: oklch(0.94 0 0);
+  --ink-muted: oklch(0.68 0 0);
+  --ink-faint: oklch(0.52 0 0);
 
-  /* — Accent (amber/gold) — */
-  --accent: oklch(0.80 0.135 80);
-  --accent-hover: oklch(0.84 0.14 80);
-  --accent-fill-ink: oklch(0.18 0.02 80);
-  --accent-wash: oklch(0.80 0.135 80 / 0.12);
+  /* — Accent (cool blue) — caret, active tick, focus, selection only — */
+  --accent: oklch(0.72 0.14 250);
+  --accent-hover: oklch(0.78 0.13 250);
+  --accent-fill-ink: oklch(0.98 0 0);
+  --accent-wash: oklch(0.72 0.14 250 / 0.14);
 
-  /* — Liquid glass (the floating nav material) — */
-  --glass: oklch(0.28 0.008 255 / 0.55);
-  --glass-strong: oklch(0.25 0.008 255 / 0.76);
-  /* popover material: near-opaque so list text stays readable over the editor */
-  --glass-pop: oklch(0.22 0.008 255 / 0.95);
-  --glass-edge: oklch(1 0 0 / 0.10);
-  --glass-sheen: oklch(1 0 0 / 0.16);
-  --glass-hover: oklch(1 0 0 / 0.07);
-  --glass-blur: 22px;
-  --glass-shadow: 0 18px 50px -12px oklch(0 0 0 / 0.62), 0 4px 14px -6px oklch(0 0 0 / 0.5);
-  --accent-glow: 0 6px 22px -6px oklch(0.80 0.135 80 / 0.55), 0 0 0 1px oklch(0.80 0.135 80 / 0.3);
-  --ambient: radial-gradient(60% 42% at 50% -4%, oklch(0.80 0.135 80 / 0.07), transparent 72%),
-    radial-gradient(50% 38% at 100% 102%, oklch(0.62 0.06 255 / 0.10), transparent 72%);
+  /* — Elevation (popovers / dialogs) — */
+  --elev-shadow: 0 8px 28px -10px oklch(0 0 0 / 0.55), 0 0 0 1px var(--border);
 
   /* — Semantic — */
   --success: oklch(0.78 0.15 150);
@@ -51,7 +42,7 @@
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
-  --text-prose: 1.0625rem; /* editor writing surface — comfortable long-form */
+  --text-prose: 1.125rem; /* quieter long-form reading measure */
 
   /* — Space — */
   --s-1: 4px;
@@ -83,34 +74,27 @@
   --z-toast: 500;
   --z-tooltip: 600;
   --z-intro: 700;
+
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: oklch(0.985 0.003 255);
-  --surface: oklch(0.96 0.004 255);
-  --elevated: oklch(0.995 0.002 255);
-  --border: oklch(0.90 0.005 255);
-  --border-strong: oklch(0.82 0.007 255);
-  --ink: oklch(0.24 0.01 255);
-  --ink-muted: oklch(0.46 0.01 255);
-  --ink-faint: oklch(0.60 0.008 255);
+  --bg: oklch(0.99 0 0);
+  --surface: oklch(0.97 0 0);
+  --elevated: oklch(1 0 0);
+  --border: oklch(0.90 0 0);
+  --border-strong: oklch(0.80 0 0);
+  --hairline: var(--border);
+  --ink: oklch(0.18 0 0);
+  --ink-muted: oklch(0.42 0 0);
+  --ink-faint: oklch(0.58 0 0);
 
-  --accent: oklch(0.62 0.14 72);
-  --accent-hover: oklch(0.56 0.145 72);
-  --accent-fill-ink: oklch(0.99 0.01 80);
-  --accent-wash: oklch(0.62 0.14 72 / 0.12);
+  --accent: oklch(0.55 0.16 250);
+  --accent-hover: oklch(0.48 0.17 250);
+  --accent-fill-ink: oklch(0.99 0 0);
+  --accent-wash: oklch(0.55 0.16 250 / 0.12);
 
-  --glass: oklch(1 0 0 / 0.6);
-  --glass-strong: oklch(1 0 0 / 0.82);
-  --glass-pop: oklch(1 0 0 / 0.96);
-  --glass-edge: oklch(0.45 0.02 255 / 0.18);
-  --glass-sheen: oklch(1 0 0 / 0.85);
-  --glass-hover: oklch(0.3 0.02 255 / 0.06);
-  --glass-shadow: 0 18px 50px -12px oklch(0 0 0 / 0.22), 0 4px 14px -6px oklch(0 0 0 / 0.14);
-  --accent-glow: 0 6px 22px -6px oklch(0.62 0.14 72 / 0.5), 0 0 0 1px oklch(0.62 0.14 72 / 0.35);
-  --ambient: radial-gradient(60% 42% at 50% -4%, oklch(0.62 0.14 72 / 0.06), transparent 72%),
-    radial-gradient(50% 38% at 100% 102%, oklch(0.55 0.05 255 / 0.07), transparent 72%);
+  --elev-shadow: 0 8px 28px -12px oklch(0 0 0 / 0.18), 0 0 0 1px var(--border);
 
   --success: oklch(0.55 0.15 150);
   --warning: oklch(0.62 0.14 70);
@@ -154,7 +138,7 @@ input {
   background: var(--accent-wash);
 }
 
-/* Visible, accent focus ring — keyboard-first product cannot hide focus */
+/* Visible focus ring — keyboard-first product cannot hide focus */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -199,122 +183,181 @@ input {
   background: var(--bg);
   overflow: hidden;
 }
-/* Amber sunrise: a soft orb glowing up from below the fold. Prominent yet
-   background — it sits behind the mark and picker and fades to nothing at its
-   edges so it reads as light, not a shape. */
-.intro-orb {
+.intro-sting {
   position: absolute;
-  bottom: -34vh;
-  left: 50%;
-  translate: -50% 0;
-  width: 130vh;
-  height: 130vh;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at center,
-    oklch(0.86 0.15 78 / 0.38) 0%,
-    oklch(0.78 0.15 68 / 0.20) 26%,
-    oklch(0.62 0.14 40 / 0.09) 48%,
-    transparent 68%
-  );
-  /* Its own compositor layer so the breathe never repaints the app beneath. */
-  will-change: opacity;
-  transform: translateZ(0);
-  animation: intro-orb-breathe 6s ease-in-out infinite;
+  inset: 0;
 }
-/* Opacity-only breathe — no scale, so the (already soft) gradient is never
-   re-rasterized mid-animation. Cheap on the compositor, no framerate cost. */
-@keyframes intro-orb-breathe {
-  0%, 100% { opacity: 0.82; }
-  50% { opacity: 1; }
+.intro-sting .slate-scene {
+  position: absolute;
+  inset: 0;
+}
+/* App boot stamp — not the 1920 video title card */
+.intro-sting .slate-stage {
+  width: min(42vw, 320px);
+}
+.intro-sting .slate-lockup {
+  max-width: none;
 }
 .intro-mark {
-  position: relative;
   display: flex;
-  align-items: flex-start;
-  font-weight: 600;
-  font-size: 5.5rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  align-items: center;
+  justify-content: center;
+  width: min(6.6rem, 25vw);
+  aspect-ratio: 780.35 / 480;
+  margin: 0 auto;
   color: var(--ink);
 }
-.intro-dot {
-  /* Out of flow so the mark's width is just the S — that way the S and the
-     word below it share the same center axis. */
-  position: absolute;
-  left: 100%;
-  top: 0;
-  color: var(--accent);
-  font-size: 0.32em;
-  margin-left: 0.06em;
-  margin-top: 0.15em;
-  filter: drop-shadow(0 0 14px oklch(0.8 0.135 80 / 0.6));
-}
-.intro-word {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--text-sm);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  /* Balance the right-side extras (trailing letter-spacing after the last
-     letter + the caret) with equal left padding, so the letters — not the
-     box — center under the logo. */
-  padding-left: calc(0.42em + 0.1em);
-  /* Own layer + opaque color so the breathing orb behind never tints it. */
-  isolation: isolate;
-}
-.intro-caret {
-  width: 1px;
-  height: 1em;
-  margin-left: 0.1em;
-  background: var(--ink-faint);
-  animation: intro-caret-blink 0.9s steps(1) infinite;
-}
-@keyframes intro-caret-blink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
+.intro-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* — Intro project picker (act two) — */
+/* — Intro: scratch CTA + fuzzy go/create — */
 .intro-pick {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--s-4);
   margin-top: var(--s-2);
+  width: min(28rem, calc(100vw - 2.5rem));
 }
 .intro-prompt {
   font-size: var(--text-sm);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-faint);
+  text-align: center;
 }
-.intro-projects {
+.intro-scratch-btn {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
   gap: var(--s-3);
-  max-width: 32rem;
+  width: 100%;
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  margin: var(--s-1);
+  margin-bottom: 0;
+  border-radius: var(--r-md);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
 }
-.intro-project {
-  padding: var(--s-3) var(--s-6);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--glass-edge);
-  background: var(--glass);
-  backdrop-filter: blur(var(--glass-blur));
+.intro-scratch-btn:hover {
+  background: var(--surface);
+}
+.intro-scratch-btn kbd {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.intro-go {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--elevated);
+  box-shadow: var(--elev-shadow);
+  overflow: hidden;
+}
+.intro-go-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.intro-go-icon {
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+.intro-go-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
   color: var(--ink);
   font-size: var(--text-base);
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
+  outline: none;
 }
-.intro-project:hover {
-  border-color: var(--accent);
-  background: var(--accent-wash);
-  box-shadow: var(--accent-glow);
+.intro-go-input::placeholder {
+  color: var(--ink-faint);
+}
+.intro-go-list {
+  list-style: none;
+  max-height: min(40vh, 280px);
+  overflow-y: auto;
+  padding: var(--s-1);
+  margin: 0;
+}
+.intro-go-empty {
+  padding: var(--s-4);
+  text-align: center;
+  color: var(--ink-faint);
+}
+.intro-go-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  color: var(--ink);
+}
+.intro-go-row[data-active],
+.intro-go-row:hover {
+  background: var(--surface);
+}
+.intro-go-row-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+.intro-go-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.intro-go-row-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.intro-go-row-sub {
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* — Send selection (Ctrl+S) — intro-style go picker — */
+.route-picker-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.route-picker {
+  width: min(28rem, calc(100vw - 2.5rem));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  pointer-events: auto;
+}
+.route-picker-prompt {
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -24,7 +24,25 @@ export interface Note {
   updatedAt: number;
 }
 
-/** What the note list is currently scoped to. */
+/** What the note list / editor is currently scoped to. */
 export type Selection =
+  | { kind: "scratch" }
   | { kind: "project"; projectId: ID }
   | { kind: "collection"; projectId: ID; collectionId: ID };
+
+export interface RouteCreate {
+  projectId: ID;
+  collectionId?: ID | null;
+  title: string;
+}
+
+export interface RouteBlockArgs {
+  html: string;
+  /** Existing note to append into. */
+  targetNoteId?: ID;
+  /** Create a new note and append. */
+  create?: RouteCreate;
+  mode: "copy" | "move";
+  /** Provenance label source, e.g. "scratch" or a note title. */
+  sourceLabel: string;
+}

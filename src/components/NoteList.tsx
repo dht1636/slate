@@ -36,7 +36,7 @@ export function NoteList({ onNavigate }: { onNavigate?: () => void } = {}) {
           ae.isContentEditable)
       )
         return;
-      if (!selection) return;
+      if (!selection || selection.kind === "scratch") return;
       const list = notes
         .filter((n) =>
           selection.kind === "collection"
@@ -68,7 +68,8 @@ export function NoteList({ onNavigate }: { onNavigate?: () => void } = {}) {
     el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [activeNoteId]);
 
-  if (!selection) return <section className="notelist" aria-label="Notes" />;
+  if (!selection || selection.kind === "scratch")
+    return <section className="notelist" aria-label="Notes" />;
 
   const scoped: Note[] = notes
     .filter((n) =>
