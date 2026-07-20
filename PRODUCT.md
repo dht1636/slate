@@ -10,7 +10,16 @@ A single power user — the developer/professional who owns this machine — jug
 
 ## Product Purpose
 
-Slate is a lightweight, native macOS app for taking and organizing notes across the many projects one person works on. It exists because general note apps are either too heavy and chrome-laden (maximalist Notion) or too sterile (corporate wikis), and neither feels fast or personal. Slate organizes notes by project — a project can hold a single note, many notes, or collections of notes — and supports rich text (bold, italic, highlight, color, code snippets, images). Success is when capturing or finding a note is faster than reaching for any alternative, and the app feels like an extension of the user's own workflow rather than a destination they visit.
+Slate is a lightweight, native desktop notes app for developers and power users who juggle many projects. It exists because general note apps force you to file before you write — Notion is heavy, wikis are sterile, and neither feels fast when you're mid-task.
+
+**Identity:** type anywhere, press one key, and the app does the filing, finding, and switching for you.
+
+Two first-class surfaces:
+
+1. **Intelligent scratch pad** — the default capture surface, not attached to any project. Write freely; **highlight a selection** and press `⌘S` / `Ctrl+S` to send it to a project note (compact fuzzy picker — note or `project/title` to create). Routing from scratch **copies** and leaves a clickable mono stamp (`→ project / note`); routing note-to-note **moves**. Erase with **Sweep routed** or **Clear all** — filed copies stay in their homes.
+2. **Open overlay (`⌘O` / `Ctrl+O`)** — fuzzy entry for notes, projects, collections, and commands. The dock is a minimal context strip; the overlay is the teleporter. Shortcuts display in IBM Plex Mono so the UI teaches the keyboard map.
+
+Success is when capturing or finding a note is faster than reaching for any alternative, without taking hands off the keyboard.
 
 ## Brand Personality
 
@@ -25,10 +34,11 @@ Precise, engineered, quietly confident. Three words: **focused, fast, deliberate
 ## Design Principles
 
 1. **The tool disappears into the task.** Chrome recedes; the note is the subject. Toolbars and panels earn their pixels or hide. Earned familiarity over invented affordances.
-2. **Keyboard-first, fast.** Every primary action — new note, switch project, search, format — has a shortcut. Motion is 150–250ms and conveys state, never choreography. No page-load sequences.
-3. **One signature, applied sparingly.** A single distinctive material/detail and a single accent make it unmistakably Slate. Distinctiveness lives in restraint, not in volume.
-4. **Density where it helps, calm where it counts.** Project/note navigation can be dense and information-rich; the writing surface stays quiet and generous.
-5. **Native and snappy.** It behaves like a real Mac app — instant launch, instant switch, respects system conventions — not a website in a window.
+2. **Keyboard-first, fast.** Every primary action has a shortcut; the palette shows chords in mono. Motion is 150–250ms and conveys state, never choreography.
+3. **Write first, file after.** Capture never waits on a destination. Routing is a second beat, not a gate.
+4. **One signature, applied sparingly.** Monospaced metadata (IBM Plex Mono) and a single cool-blue accent. Distinctiveness lives in restraint.
+5. **Density where it helps, calm where it counts.** Palette lists can be dense; the writing surface stays quiet and generous.
+6. **Native and snappy.** Instant launch, instant switch, respects system conventions — not a website in a window.
 
 ## Accessibility & Inclusion
 

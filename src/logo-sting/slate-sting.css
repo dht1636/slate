@@ -1,0 +1,128 @@
+/* Slate logo sting — shared layout and theme tokens */
+
+.slate-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--slate-ink, #111);
+}
+
+.slate-scene--transparent {
+  background: transparent;
+}
+
+.slate-scene--light {
+  background: #ffffff;
+}
+
+.slate-scene--dark {
+  background: #0a0a0a;
+  --slate-ink: #f5f5f5;
+}
+
+/* Transparent over app chrome — ink follows theme */
+.slate-scene--transparent.slate-scene--dark {
+  background: transparent;
+  --slate-ink: #f5f5f5;
+}
+
+.slate-scene--transparent.slate-scene--light {
+  background: transparent;
+  --slate-ink: #121212;
+}
+
+.slate-stage {
+  position: relative;
+  width: min(88vw, 1400px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.slate-lockup {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  transform: translateX(0);
+}
+
+.slate-lockup svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.slate-lockup__icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slate-caret {
+  position: absolute;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 1px;
+  z-index: 6;
+}
+
+#slate-trace {
+  pointer-events: none;
+}
+
+#slate-keycap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+#slate-badge-divider {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+#slate-badge-s {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.slate-wordmark path {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.slate-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: #ffffff;
+  clip-path: circle(0% at 50% 50%);
+  opacity: 0;
+}
+
+.slate-scene--dark .slate-reveal {
+  background: #0a0a0a;
+}
+
+.slate-scene--transparent .slate-reveal {
+  background: #ffffff;
+}
+
+.slate-scene--transparent.slate-scene--dark .slate-reveal {
+  background: #0a0a0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slate-lockup,
+  .slate-caret,
+  .slate-lockup svg * {
+    transition: none !important;
+  }
+}
