@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import {
   BaseDirectory,
   exists,
@@ -20,8 +21,13 @@ import type { Collection, Note, Project } from "./types";
      <Project>/<Collection>/<note>.md
    ============================================================ */
 
-export const hasTauri =
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** Runtime check — do not cache at module load; the shell may not be ready yet. */
+export function hasTauri(): boolean {
+  return (
+    isTauri() ||
+    (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window)
+  );
+}
 
 const ROOT = "Slate";
 const SCRATCH_PATH = `${ROOT}/.scratch.md`;
@@ -42,7 +48,11 @@ function htmlToMarkdown(html: string): string {
 }
 
 function markdownToHtml(md: string): string {
-  return marked.parse(md || "", { async: false }) as string;
+  try {
+    return marked.parse(md || "", { async: false }) as string;
+  } catch {
+    return md || "";
+  }
 }
 
 function sanitize(name: string): string {
@@ -134,9 +144,18 @@ async function readNote(
   };
 }
 
+export async function vaultExistsOnDisk(): Promise<boolean> {
+  if (!hasTauri()) return false;
+  try {
+    return await exists(ROOT, DIR);
+  } catch {
+    return false;
+  }
+}
+
 export async function loadVault(): Promise<VaultData | null> {
-  if (!hasTauri) return null;
-  if (!(await exists(ROOT, DIR))) return null;
+  if (!hasTauri()) return null;
+  if (!(await vaultExistsOnDisk())) return null;
 
   const projects: Project[] = [];
   const collections: Collection[] = [];
@@ -145,42 +164,76 @@ export async function loadVault(): Promise<VaultData | null> {
   const seenDirs = new Set<string>();
 
   let scratch = "";
-  if (await exists(SCRATCH_PATH, DIR)) {
-    const raw = await readTextFile(SCRATCH_PATH, DIR);
-    const { body } = parseFrontmatter(raw);
-    scratch = markdownToHtml(body);
-    seenFiles.add(SCRATCH_PATH);
+  try {
+    if (await exists(SCRATCH_PATH, DIR)) {
+      const raw = await readTextFile(SCRATCH_PATH, DIR);
+      const { body } = parseFrontmatter(raw);
+      scratch = markdownToHtml(body);
+      seenFiles.add(SCRATCH_PATH);
+    }
+  } catch (err) {
+    console.error("Slate: failed to read scratch pad", err);
   }
 
   const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name);
 
-  const top = (await readDir(ROOT, DIR)).filter((e) => e.isDirectory).sort(byName);
+  let top;
+  try {
+    top = (await readDir(ROOT, DIR)).filter((e) => e.isDirectory).sort(byName);
+  } catch (err) {
+    console.error("Slate: failed to read vault root", err);
+    throw err;
+  }
+
   for (const pe of top) {
     const pid = uid();
     const pPath = `${ROOT}/${pe.name}`;
     projects.push({ id: pid, name: pe.name });
     seenDirs.add(pPath);
 
-    const entries = (await readDir(pPath, DIR)).sort(byName);
+    let entries;
+    try {
+      entries = (await readDir(pPath, DIR)).sort(byName);
+    } catch (err) {
+      console.error(`Slate: failed to read project "${pe.name}"`, err);
+      continue;
+    }
+
     for (const e of entries) {
       if (e.isDirectory) {
         const cid = uid();
         const cPath = `${pPath}/${e.name}`;
         collections.push({ id: cid, projectId: pid, name: e.name });
         seenDirs.add(cPath);
-        const cEntries = (await readDir(cPath, DIR)).sort(byName);
+
+        let cEntries;
+        try {
+          cEntries = (await readDir(cPath, DIR)).sort(byName);
+        } catch (err) {
+          console.error(`Slate: failed to read collection "${pe.name}/${e.name}"`, err);
+          continue;
+        }
+
         for (const f of cEntries) {
           if (f.isFile && f.name.endsWith(".md")) {
             const fp = `${cPath}/${f.name}`;
-            notes.push(await readNote(fp, pid, cid));
-            seenFiles.add(fp);
+            try {
+              notes.push(await readNote(fp, pid, cid));
+              seenFiles.add(fp);
+            } catch (err) {
+              console.error(`Slate: failed to read note "${fp}"`, err);
+            }
           }
         }
       } else if (e.isFile && e.name.endsWith(".md")) {
         const fp = `${pPath}/${e.name}`;
-        notes.push(await readNote(fp, pid, null));
-        seenFiles.add(fp);
+        try {
+          notes.push(await readNote(fp, pid, null));
+          seenFiles.add(fp);
+        } catch (err) {
+          console.error(`Slate: failed to read note "${fp}"`, err);
+        }
       }
     }
   }
@@ -195,7 +248,7 @@ let prevDirs = new Set<string>();
 const writtenContent = new Map<string, string>();
 
 export async function saveVault(data: VaultData): Promise<void> {
-  if (!hasTauri) return;
+  if (!hasTauri()) return;
   await mkdir(ROOT, { ...DIR, recursive: true });
 
   const dirs = new Set<string>([ROOT]);

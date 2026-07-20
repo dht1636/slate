@@ -17,7 +17,7 @@ import type {
   Selection,
 } from "./types";
 import { seedCollections, seedNotes, seedProjects } from "./seed";
-import { loadVault, saveVault } from "./persist";
+import { loadVault, saveVault, vaultExistsOnDisk } from "./persist";
 
 const uid = () => crypto.randomUUID();
 
@@ -108,31 +108,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [editingId, setEditingId] = useState<ID | null>(null);
   const [expanded, setExpanded] = useState<Set<ID>>(() => new Set());
   const [loaded, setLoaded] = useState(false);
+  const persistReady = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      let data = await loadVault().catch(() => null);
-      if (!data || (data.projects.length === 0 && data.notes.length === 0 && !data.scratch)) {
+      const vaultExists = await vaultExistsOnDisk();
+      let data = await loadVault().catch((err) => {
+        console.error("Slate: load failed", err);
+        return null;
+      });
+
+      const empty =
+        !data ||
+        (data.projects.length === 0 && data.notes.length === 0 && !data.scratch);
+      const useSeed = empty && !vaultExists;
+
+      if (useSeed) {
         data = {
           projects: seedProjects,
           collections: seedCollections,
           notes: seedNotes,
           scratch: "",
         };
+      } else if (empty) {
+        console.error(
+          "Slate: vault exists on disk but could not be loaded; refusing to overwrite with sample data",
+        );
+        data = { projects: [], collections: [], notes: [], scratch: "" };
       }
+
+      const vault = data ?? { projects: [], collections: [], notes: [], scratch: "" };
+
       if (cancelled) return;
-      setProjects(data.projects);
-      setCollections(data.collections);
-      setNotes(data.notes);
-      setScratch(data.scratch ?? "");
+      persistReady.current = useSeed || !empty;
+      setProjects(vault.projects);
+      setCollections(vault.collections);
+      setNotes(vault.notes);
+      setScratch(vault.scratch ?? "");
 
       const lastScratch = localStorage.getItem("slate-last-was-scratch") === "1";
       if (lastScratch) {
         setSelection({ kind: "scratch" });
         setActiveNoteId(null);
       } else {
-        const last = data.notes.reduce<Note | null>(
+        const last = vault.notes.reduce<Note | null>(
           (m, n) => (!m || n.updatedAt > m.updatedAt ? n : m),
           null,
         );
@@ -149,13 +169,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setActiveNoteId(last.id);
         } else {
           setSelection(
-            data.projects[0]
-              ? { kind: "project", projectId: data.projects[0].id }
+            vault.projects[0]
+              ? { kind: "project", projectId: vault.projects[0].id }
               : { kind: "scratch" },
           );
         }
       }
-      setExpanded(new Set(data.projects.map((p) => p.id)));
+      setExpanded(new Set(vault.projects.map((p) => p.id)));
       setLoaded(true);
     })();
     return () => {
@@ -165,7 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !persistReady.current) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       saveVault({ projects, collections, notes, scratch }).catch((e) =>
